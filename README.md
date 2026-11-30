@@ -83,9 +83,11 @@ service behind a reverse proxy that only forwards the routes above.
 
 ## Development
 
-Only Docker is needed:
+Only Docker is needed. The base images are [Docker Hardened Images](https://docs.docker.com/dhi/)
+from `dhi.io`, which needs a (free) Docker ID login even to pull:
 
 ```bash
+docker login dhi.io          # once; Docker ID + a read-only access token
 scripts/test.sh              # ruff + pytest against a throwaway PostgreSQL
 scripts/test.sh -k export    # extra args go to pytest
 ```
