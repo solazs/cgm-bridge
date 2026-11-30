@@ -7,6 +7,14 @@
     "docker:pinDigests"
   ],
   "prHourlyLimit": 0,
+  "hostRules": [
+    {
+      "description": "dhi.io (Docker Hardened Images) needs a login even to list tags; DOCKER_PAT is a Mend repository secret",
+      "matchHost": "dhi.io",
+      "username": "solazs",
+      "password": "{{ secrets.DOCKER_PAT }}"
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",
@@ -38,6 +46,13 @@
         "astral-sh/uv"
       ],
       "groupName": "uv"
+    },
+    {
+      "description": "Build (-dev) and runtime base images must carry the same Python, so they move together",
+      "matchPackageNames": [
+        "dhi.io/python"
+      ],
+      "groupName": "dhi python"
     },
     {
       "description": "PostgreSQL major version follows the cluster's CloudNativePG instance, bumped by hand",

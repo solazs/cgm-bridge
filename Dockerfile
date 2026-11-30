@@ -2,7 +2,9 @@
 FROM ghcr.io/astral-sh/uv:0.12.18@sha256:3adc3706091ce7c2fe595e669628caedd6d951551b92b258b7e7dbe06d9440bc AS uv
 
 # --- build: resolve the locked dependencies and install the app into /app/.venv -------------
-FROM python:3.14.7-slim-trixie@sha256:51dafde81dbdb6ebde285137a295cf18a47ca95234fe388a343719cb97305b3d AS build
+# Docker Hardened Images (dhi.io, free tier; pulling needs `docker login dhi.io`). The -dev
+# variant has a shell and runs as root; the runtime variant below has neither.
+FROM dhi.io/python:3.14.10-debian13-dev@sha256:7bf1aa8dfe7e482756010c0eb3c343b51fb0d88492c73019d08ee314ed316f0e AS build
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -25,16 +27,9 @@ ENTRYPOINT ["/app/.venv/bin/pytest"]
 CMD ["-v"]
 
 # --- runtime ---------------------------------------------------------------------------------
-FROM python:3.14.7-slim-trixie@sha256:51dafde81dbdb6ebde285137a295cf18a47ca95234fe388a343719cb97305b3d AS runtime
-# The base image's own system-level pip/setuptools are never used at runtime (the venv is
-# pre-built and copied in, nothing here ever installs anything) but they do count against the
-# Trivy scan — pip vendors its own copy of msgpack, and both had known HIGH CVEs with fixes
-# upstream that this image's base hadn't picked up yet. Removing them is simpler and more
-# durable than chasing that pair every time the base image lags.
-RUN rm -rf /usr/local/lib/python3.14/site-packages/pip* \
-           /usr/local/lib/python3.14/site-packages/setuptools* \
-           /usr/local/lib/python3.14/site-packages/pkg_resources* \
-    && find /usr/local/bin -maxdepth 1 -name 'pip*' -delete
+# Distroless: no shell, so no RUN steps here. Same Python at the same path as the -dev stage,
+# which the venv's interpreter symlink relies on.
+FROM dhi.io/python:3.14.10-debian13@sha256:814e5be216d2488f8df21303580f18d05273068841f0de5e1676e215c074ac5d AS runtime
 COPY --from=build /app/.venv /app/.venv
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
