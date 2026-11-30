@@ -2,7 +2,7 @@
 FROM ghcr.io/astral-sh/uv:0.12.18@sha256:3adc3706091ce7c2fe595e669628caedd6d951551b92b258b7e7dbe06d9440bc AS uv
 
 # --- build: resolve the locked dependencies and install the app into /app/.venv -------------
-FROM python:3.14.7-slim-trixie@sha256:caaf356f40667c496d405780745b9ac25771c189a51dfcc42430d531ea09f8a2 AS build
+FROM python:3.14.7-slim-trixie@sha256:51dafde81dbdb6ebde285137a295cf18a47ca95234fe388a343719cb97305b3d AS build
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -25,7 +25,7 @@ ENTRYPOINT ["/app/.venv/bin/pytest"]
 CMD ["-v"]
 
 # --- runtime ---------------------------------------------------------------------------------
-FROM python:3.14.7-slim-trixie@sha256:caaf356f40667c496d405780745b9ac25771c189a51dfcc42430d531ea09f8a2 AS runtime
+FROM python:3.14.7-slim-trixie@sha256:51dafde81dbdb6ebde285137a295cf18a47ca95234fe388a343719cb97305b3d AS runtime
 # The base image's own system-level pip/setuptools are never used at runtime (the venv is
 # pre-built and copied in, nothing here ever installs anything) but they do count against the
 # Trivy scan — pip vendors its own copy of msgpack, and both had known HIGH CVEs with fixes
