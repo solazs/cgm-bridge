@@ -1,5 +1,5 @@
 # Base images are pinned by tag and digest; Renovate bumps both together.
-FROM ghcr.io/astral-sh/uv:0.12.18@sha256:3adc3706091ce7c2fe595e669628caedd6d951551b92b258b7e7dbe06d9440bc AS uv
+FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
 
 # --- build: resolve the locked dependencies and install the app into /app/.venv -------------
 # Docker Hardened Images (dhi.io, free tier; pulling needs `docker login dhi.io`). The -dev
